@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magyar Vasúti Közösség</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:
+    radial-gradient(ellipse at 20% 5%,#164b75 0,transparent 45%),
+    linear-gradient(135deg,#071522,#0b2944);
+  color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+
+header {
+  background:#092d55;
+  padding:18px;
+  border-bottom:3px solid #1787c9;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.logo {
+  font-size:24px;
+  font-weight:bold;
+  margin-bottom:15px;
+}
+
+nav {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+button,nav button {
+  background:#087aca;
+  color:white;
+  border:0;
+  padding:11px 15px;
+  border-radius:7px;
+  cursor:pointer;
+}
+
+button:hover { background:#149be9; }
+
+nav button { background:#12466e; }
+
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+}
+
+section {
+  display:none;
+  background:rgba(9,35,59,.92);
+  border:1px solid #255577;
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:20px;
+}
+
+section.active { display:block; }
+
+h1,h2 { color:#72c6ff; }
+
+input,textarea,select {
+  display:block;
+  width:100%;
+  max-width:500px;
+  padding:12px;
+  margin:9px 0;
+  border-radius:7px;
+  border:1px solid #47728e;
+  background:#102f48;
+  color:white;
+}
+
+textarea { min-height:100px; }
+
+.card {
+  background:#123957;
+  border:1px solid #2e668b;
+  border-radius:10px;
+  padding:15px;
+  margin:12px 0;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:15px;
+}
+
+.photo {
+  width:100%;
+  max-height:280px;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+#game {
+  width:100%;
+  height:450px;
+  overflow:hidden;
+  border-radius:12px;
+  background:#152a38;
+}
+
+#chat {
+  height:350px;
+  overflow-y:auto;
+  background:#071d30;
+  border-radius:10px;
+  padding:12px;
+  margin:12px 0;
+}
+
+.message {
+  padding:10px;
+  border-radius:8px;
+  margin:8px 0;
+  max-width:90%;
+  white-space:pre-wrap;
+}
+
+.bot { background:#164c70; }
+.user { background:#087aca; margin-left:auto; }
+
+small { color:#aac7db; }
+
+.hidden { display:none!important; }
+
+footer {
+  text-align:center;
+  padding:30px;
+  color:#a9c5d9;
+}
+
+@media(max-width:600px) {
+  header { position:static; }
+  main { padding:10px; }
+  #game { height:330px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🚆 MAGYAR VASÚTI KÖZÖSSÉG</div>
+  <nav>
+    <button onclick="showPage('home')">Kezdőlap</button>
+    <button onclick="showPage('about')">Rólunk</button>
+    <button onclick="showPage('gallery')">Képek</button>
+    <button onclick="showPage('reviews')">Értékelések</button>
+    <button onclick="showPage('ideas')">Ötletek</button>
+    <button onclick="showPage('assistant')">AI-asszisztens</button>
+    <button onclick="showPage('simulator')">3D szimulátor</button>
+    <button onclick="showPage('account')">Belépés</button>
+    <button id="adminNav" class="hidden"
+      onclick="showPage('admin')">Admin</button>
+  </nav>
+</header>
+
+<main>
+
+<section id="home" class="active">
+  <h1>Üdvözlünk a Magyar Vasúti Közösség oldalán!</h1>
+  <p>Vasút, mozdonyok, fotók, közösség és 3D vasúti szimulátor egy helyen.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>📷 Képgaléria</h2>
+      <p>Oszd meg vasúti fotóidat a közösséggel!</p>
+      <button onclick="showPage('gallery')">Galéria megnyitása</button>
+    </div>
+    <div class="card">
+      <h2>🤖 AI-asszisztens</h2>
+      <p>Kérdezz általános témákról vagy a weboldalról!</p>
+      <button onclick="showPage('assistant')">Kérdezek</button>
+    </div>
+    <div class="card">
+      <h2>🚆 3D szimulátor</h2>
+      <p>Próbáld ki a vasúti játékot!</p>
+      <button onclick="showPage('simulator')">Játék indítása</button>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <h1>Rólunk</h1>
+  <p>Ez egy magyar vasúti témájú közösségi weboldal.</p>
+  <p>Célunk a vasúti fotózás, a vasúti járművek és a szimulátorozás bemutatása.</p>
+  <p>Az oldal nem hivatalos MÁV-weboldal, és nem áll kapcsolatban a MÁV-val.</p>
+</section>
+
+<section id="gallery">
+  <h1>Vasúti képgaléria</h1>
+  <div id="uploadPanel" class="card hidden">
+    <h2>Kép feltöltése</h2>
+    <input id="photoTitle" placeholder="Kép címe">
+    <input id="photoCategory" placeholder="Kategória">
+    <textarea id="photoDescription" placeholder="Leírás"></textarea>
+    <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp">
+    <button onclick="uploadPhoto()">Feltöltés</button>
+    <p id="uploadMessage"></p>
+  </div>
+  <div id="galleryGrid" class="grid"></div>
+</section>
+
+<section id="reviews">
+  <h1>Értékelések</h1>
+  <div class="card">
+    <select id="rating">
+      <option value="5">5 csillag</option>
+      <option value="4">4 csillag</option>
+      <option value="3">3 csillag</option>
+      <option value="2">2 csillag</option>
+      <option value="1">1 csillag</option>
+    </select>
+    <textarea id="reviewText" placeholder="Írd le a véleményed"></textarea>
+    <button onclick="sendReview()">Értékelés elküldése</button>
+  </div>
+  <div id="reviewList"></div>
+</section>
+
+<section id="ideas">
+  <h1>Ötletek</h1>
+  <textarea id="ideaText" placeholder="Milyen fejlesztést szeretnél?"></textarea>
+  <button onclick="sendIdea()">Ötlet elküldése</button>
+  <div id="ideaList"></div>
+</section>
+
+<section id="assistant">
+  <h1>🤖 AI-asszisztens</h1>
+  <p>Általános kérdésekben és a weboldal használatában is segít.</p>
+  <div id="chat">
+    <div class="message bot">
+      Szia! Én a weboldal AI-asszisztense vagyok.
+      Kérdezz bátran!
+    </div>
+  </div>
+  <input id="question" placeholder="Írd be a kérdésed..."
+    onkeydown="if(event.key==='Enter')askAI()">
+  <button onclick="askAI()">Kérdés elküldése</button>
+</section>
+
+<section id="simulator">
+  <h1>🚆 3D vasúti szimulátor</h1>
+  <p>Egyszerű 3D játékprototípus. A vonat a sínekkel párhuzamosan halad.</p>
+  <div id="game"></div>
+  <div class="card">
+    <button onclick="startTrain()">Indítás</button>
+    <button onclick="stopTrain()">Megállítás</button>
+    <button onclick="changeSpeed(-0.2)">Lassítás</button>
+    <button onclick="changeSpeed(0.2)">Gyorsítás</button>
+    <button onclick="toggleLights()">Fényszóró</button>
+    <button onclick="horn()">Kürt</button>
+    <p id="trainStatus">A vonat áll.</p>
+  </div>
+  <p>Tervezett járművek: V43, V63, M41, M62, M44, Taurus, IC+ és tehervagonok.</p>
+  <p>A jelzők és a biztosítóberendezés kizárólag fiktív játékelemek lesznek.</p>
+</section>
+
+<section id="account">
+  <h1>Belépés és regisztráció</h1>
+  <div id="authPanel">
+    <h2>Bejelentkezés</h2>
+    <input id="loginEmail" type="email" placeholder="E-mail cím">
+    <input id="loginPassword" type="password" placeholder="Jelszó">
+    <button onclick="login()">Belépés</button>
+
+    <hr>
+
+    <h2>Regisztráció</h2>
+    <input id="regEmail" type="email" placeholder="E-mail cím">
+    <input id="regPassword" type="password" placeholder="Legalább 8 karakter">
+    <button onclick="register()">Regisztráció és kód küldése</button>
+
+    <div id="verifyPanel" class="hidden">
+      <h3>E-mail megerősítés</h3>
+      <input id="verifyCode" placeholder="6 számjegyű kód">
+      <button onclick="verify()">Megerősítés</button>
+    </div>
+  </div>
+
+  <div id="accountPanel" class="hidden">
+    <h2 id="accountEmail"></h2>
+    <button onclick="logout()">Kijelentkezés</button>
+  </div>
+  <p id="authMessage"></p>
+</section>
+
+<section id="admin">
+  <h1>Adminisztráció</h1>
+  <div id="adminStats" class="grid"></div>
+  <h2>Jóváhagyásra váró képek</h2>
+  <div id="pendingImages"></div>
+  <h2>Látogatói statisztika</h2>
+  <div id="visitorList"></div>
+</section>
+
+</main>
+
+<footer>
+  Magyar Vasúti Közösség – nem hivatalos vasúti rajongói projekt.
+</footer>
+
+<script>
+let currentUser = null;
+let isAdmin = false;
+
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      ...(options.body instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Hiba történt.");
+  }
+
+  return data;
+}
+
+function showPage(id) {
+  document.querySelectorAll("main section").forEach(s => {
+    s.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+
+  if (id === "gallery") loadGallery();
+  if (id === "reviews") loadReviews();
+  if (id === "ideas") loadIdeas();
+  if (id === "admin") loadAdmin();
+  if (id === "simulator") initialize3D();
+}
+
+async function checkSession() {
+  try {
+    const data = await api("/api/me");
+    currentUser = data.loggedIn ? data.email : null;
+    isAdmin = data.isAdmin;
+
+    document.getElementById("uploadPanel")
+      .classList.toggle("hidden", !currentUser);
+
+    document.getElementById("adminNav")
+      .classList.toggle("hidden", !isAdmin);
+
+    document.getElementById("authPanel")
+      .classList.toggle("hidden", !!currentUser);
+
+    document.getElementById("accountPanel")
+      .classList.toggle("hidden", !currentUser);
+
+    document.getElementById("accountEmail").textContent =
+      currentUser || "";
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function register() {
+  try {
+    const data = await api("/api/register", {
+      method: "POST",
+      body: JSON.stringify({
+        email: document.getElementById("regEmail").value,
+        password: document.getElementById("regPassword").value
+      })
+    });
+
+    document.getElementById("verifyPanel").classList.remove("hidden");
+    document.getElementById("authMessage").textContent = data.message;
+  } catch (e) {
+    document.getElementById("authMessage").textContent = e.message;
+  }
+}
+
+async function verify() {
+  try {
+    await api("/api/verify", {
+      method: "POST",
+      body: JSON.stringify({
+        code: document.getElementById("verifyCode").value
+      })
+    });
+
+    await checkSession();
+    document.getElementById("authMessage").textContent =
+      "Sikeres regisztráció!";
+  } catch (e) {
+    document.getElementById("authMessage").textContent = e.message;
+  }
+}
+
+async function login() {
+  try {
+    await api("/api/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: document.getElementById("loginEmail").value,
+        password: document.getElementById("loginPassword").value
+      })
+    });
+
+    await checkSession();
+    document.getElementById("authMessage").textContent =
+      "Sikeres bejelentkezés!";
+  } catch (e) {
+    document.getElementById("authMessage").textContent = e.message;
+  }
+}
+
+async function logout() {
+  await api("/api/logout", { method: "POST" });
+  currentUser = null;
+  await checkSession();
+}
+
+async function uploadPhoto() {
+  try {
+    const file = document.getElementById("photoFile").files[0];
+    if (!file) throw new Error("Válassz ki egy képet!");
+
+    const form = new FormData();
+    form.append("image", file);
+    form.append("title", document.getElementById("photoTitle").value);
+    form.append("category", document.getElementById("photoCategory").value);
+    form.append("description", document.getElementById("photoDescription").value);
+
+    const data = await api("/api/gallery/upload", {
+      method: "POST",
+      body: form
+    });
+
+    document.getElementById("uploadMessage").textContent = data.message;
+  } catch (e) {
+    document.getElementById("uploadMessage").textContent = e.message;
+  }
+}
+
+async function loadGallery() {
+  const grid = document.getElementById("galleryGrid");
+  grid.innerHTML = "Betöltés...";
+
+  try {
+    const photos = await api("/api/gallery");
+    grid.innerHTML = "";
+
+    photos.forEach(photo => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const img = document.createElement("img");
+      img.className = "photo";
+      img.src = photo.url;
+      img.alt = photo.title;
+
+      const title = document.createElement("h3");
+      title.textContent = photo.title;
+
+      const description = document.createElement("p");
+      description.textContent = photo.description;
+
+      const author = document.createElement("small");
+      author.textContent = "Feltöltő: " + photo.author;
+
+      card.append(img, title, description, author);
+      grid.appendChild(card);
+    });
+  } catch (e) {
+    grid.textContent = e.message;
+  }
+}
+
+async function sendReview() {
+  try {
+    await api("/api/reviews", {
+      method: "POST",
+      body: JSON.stringify({
+        rating: Number(document.getElementById("rating").value),
+        text: document.getElementById("reviewText").value
+      })
+    });
+
+    document.getElementById("reviewText").value = "";
+    loadReviews();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function loadReviews() {
+  const list = document.getElementById("reviewList");
+  const data = await api("/api/reviews");
+
+  list.innerHTML = "";
+  data.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.textContent =
+      "⭐".repeat(item.rating) + " – " + item.text;
+    list.appendChild(div);
+  });
+}
+
+async function sendIdea() {
+  try {
+    await api("/api/ideas", {
+      method: "POST",
+      body: JSON.stringify({
+        text: document.getElementById("ideaText").value
+      })
+    });
+
+    document.getElementById("ideaText").value = "";
+    loadIdeas();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function loadIdeas() {
+  const list = document.getElementById("ideaList");
+  const data = await api("/api/ideas");
+
+  list.innerHTML = "";
+  data.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.textContent = item.text;
+    list.appendChild(div);
+  });
+}
+
+function addMessage(text, who) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "message " + who;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function askAI() {
+  const input = document.getElementById("question");
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  addMessage(question, "user");
+  input.value = "";
+
+  addMessage("Gondolkodom...", "bot");
+
+  try {
+    const data = await api("/api/ai", {
+      method: "POST",
+      body: JSON.stringify({ question })
+    });
+
+    const chat = document.getElementById("chat");
+    chat.lastElementChild.textContent = data.answer;
+  } catch (e) {
+    const chat = document.getElementById("chat");
+    chat.lastElementChild.textContent = e.message;
+  }
+}
+
+let scene, camera, renderer, train, wheels = [];
+let animationStarted = false;
+let trainSpeed = 0;
+let lightsOn = false;
+
+async function initialize3D() {
+  if (animationStarted) return;
+
+  const container = document.getElementById("game");
+  if (!container) return;
+
+  animationStarted = true;
+
+  try {
+    const THREE = await import("three");
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9ac4dc);
+
+    camera = new THREE.PerspectiveCamera(
+      55,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      1000
+    );
+
+    camera.position.set(6, 5, 12);
+    camera.lookAt(0, 1, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x53616b, 2));
+
+    const sun = new THREE.DirectionalLight(0xffffff, 2);
+    sun.position.set(5, 10, 5);
+    scene.add(sun);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 30),
+      new THREE.MeshStandardMaterial({ color: 0x54834e })
+    );
+
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.1;
+    scene.add(ground);
+
+    // Két párhuzamos sín.
+    for (const z of [-0.8, 0.8]) {
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(100, 0.13, 0.13),
+        new THREE.MeshStandardMaterial({ color: 0x777777 })
+      );
+
+      rail.position.set(0, 0.1, z);
+      scene.add(rail);
+    }
+
+    // Aljak.
+    for (let x = -45; x <= 45; x += 1.5) {
+      const sleeper = new THREE.Mesh(
+        new THREE.BoxGeometry(0.25, 0.12, 2.3),
+        new THREE.MeshStandardMaterial({ color: 0x514333 })
+      );
+
+      sleeper.position.set(x, 0, 0);
+      scene.add(sleeper);
+    }
+
+    train = new THREE.Group();
+    scene.add(train);
+
+    // Mozdonytest.
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(4, 1.5, 1.5),
+      new THREE.MeshStandardMaterial({ color: 0x087aca })
+    );
+
+    body.position.set(0, 1.3, 0);
+    train.add(body);
+
+    // Vezetőfülke.
+    const cabin = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, 1.3, 1.35),
+      new THREE.MeshStandardMaterial({ color: 0xdde8ee })
+    );
+
+    cabin.position.set(1.1, 2.4, 0);
+    train.add(cabin);
+
+    // Kocsik a mozdony mögött.
+    for (let i = 1; i <= 3; i++) {
+      const wagon = new THREE.Mesh(
+        new THREE.BoxGeometry(4, 1.3, 1.45),
+        new THREE.MeshStandardMaterial({ color: 0xe7edf2 })
+      );
+
+      wagon.position.set(-i * 5, 1.2, 0);
+      train.add(wagon);
+    }
+
+    // Kerekek.
+    for (let i = 0; i < 8; i++) {
+      const wheel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.38, 0.38, 0.22, 24),
+        new THREE.MeshStandardMaterial({ color: 0x222222 })
+      );
+
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(-2 + (i % 2) * 3, 0.65, i < 4 ? -0.82 : 0.82);
+      train.add(wheel);
+      wheels.push(wheel);
+    }
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (trainSpeed > 0) {
+        train.position.x += trainSpeed * dt;
+        wheels.forEach(w => {
+          w.rotation.z -= trainSpeed * dt / 0.38;
+        });
+      }
+
+      if (train.position.x > 40) train.position.x = -40;
+
+      camera.position.x = train.position.x + 6;
+      camera.lookAt(train.position.x, 1, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener("resize", () => {
+      if (!renderer) return;
+
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+  } catch (error) {
+    console.error(error);
+    container.textContent =
+      "A 3D motor nem töltődött be. Ellenőrizd az internetkapcsolatot.";
+    animationStarted = false;
+  }
+}
+
+function startTrain() {
+  trainSpeed = 3;
+  document.getElementById("trainStatus").textContent = "A vonat halad.";
+}
+
+function stopTrain() {
+  trainSpeed = 0;
+  document.getElementById("trainStatus").textContent = "A vonat megállt.";
+}
+
+function changeSpeed(value) {
+  trainSpeed = Math.max(0, Math.min(12, trainSpeed + value));
+  document.getElementById("trainStatus").textContent =
+    "Sebesség: " + trainSpeed.toFixed(1);
+}
+
+function toggleLights() {
+  lightsOn = !lightsOn;
+  document.getElementById("trainStatus").textContent =
+    lightsOn ? "Fényszóró bekapcsolva." : "Fényszóró kikapcsolva.";
+}
+
+function horn() {
+  document.getElementById("trainStatus").textContent =
+    "Kürtjelzés – hangmodul későbbi fejlesztés.";
+}
+
+async function loadAdmin() {
+  if (!isAdmin) return;
+
+  try {
+    const stats = await api("/api/admin/stats");
+    const box = document.getElementById("adminStats");
+
+    box.innerHTML = "";
+
+    for (const [label, value] of Object.entries({
+      "Regisztrált felhasználók": stats.users,
+      "Látogatások": stats.visits,
+      "Egyedi böngészők": stats.uniqueVisitors,
+      "Visszatérők": stats.returningVisitors,
+      "Jóváhagyásra váró képek": stats.pendingImages
+    })) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const title = document.createElement("h3");
+      title.textContent = label;
+      const number = document.createElement("h2");
+      number.textContent = value;
+      card.append(title, number);
+      box.appendChild(card);
+    }
+
+    const pending = await api("/api/admin/pending");
+    const pendingBox = document.getElementById("pendingImages");
+    pendingBox.innerHTML = "";
+
+    pending.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.textContent = item.title + " – " + item.author;
+
+      const approve = document.createElement("button");
+      approve.textContent = "Jóváhagyás";
+      approve.onclick = async () => {
+        await api("/api/admin/approve/" + item.id, { method: "POST" });
+        loadAdmin();
+      };
+
+      const remove = document.createElement("button");
+      remove.textContent = "Törlés";
+      remove.onclick = async () => {
+        await api("/api/admin/gallery/" + item.id, { method: "DELETE" });
+        loadAdmin();
+      };
+
+      card.append(approve, remove);
+      pendingBox.appendChild(card);
+    });
+
+    const visitors = await api("/api/admin/visitors");
+    document.getElementById("visitorList").textContent =
+      visitors.map(v =>
+        "Első látogatás: " + v.firstVisit +
+        " | Utolsó: " + v.lastVisit +
+        " | Látogatások: " + v.visits
+      ).join("\n");
+
+  } catch (e) {
+    document.getElementById("adminStats").textContent = e.message;
+  }
+}
+
+checkSession();
+</script>
+
+</body>
+</html>
